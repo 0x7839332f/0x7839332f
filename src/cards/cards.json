@@ -2,7 +2,7 @@
   {"id":"ember","name":"Ember","repo":"0x7839332f/Ember","accent":"#ff9a3c","icon":"media/ember-icon.svg","shot":"media/ember-shot.png",
    "pillTop":["Ember","Windows"],"tagline":"Replay buffer for Windows.","taglineItalic":"Press F8 — the last two minutes are saved.",
    "pillBottom":["{release}","NVENC · libobs"]},
-  {"id":"notara","name":"Notara","repo":"0x7839332f/notara","accent":"#F6C177","icon":"media/notara-icon.png","shot":"media/notara-shot.png",
+  {"id":"notara","name":"Notara","repo":"0x7839332f/Notara","accent":"#F6C177","icon":"media/notara-icon.png","shot":"media/notara-shot.png",
    "pillTop":["Notara","Windows"],"tagline":"A tiny quick-notes app for Windows.","taglineItalic":"Ctrl+Enter anywhere, jot it down.",
    "pillBottom":["{release}","English · Türkçe"]}
 ]

@@ -15,7 +15,7 @@ test('cards are Ember and Notara with the agreed copy', () => {
   assert.deepEqual(CARDS.map((c) => c.id), ['ember', 'notara']);
   assert.equal(CARDS[0].taglineItalic, 'Press F8 — the last two minutes are saved.');
   assert.deepEqual(CARDS[1].pillTop, ['Notara', 'Windows']);
-  assert.equal(CARDS[1].repo, '0x7839332f/notara');
+  assert.equal(CARDS[1].repo, '0x7839332f/Notara');
   for (const c of CARDS) assert.equal(c.pillBottom[0], '{release}');
 });
 
