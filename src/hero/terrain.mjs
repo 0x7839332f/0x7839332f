@@ -5,7 +5,8 @@
 export const PERIOD = (2 * Math.PI) / 0.23;
 
 export const CAM = Object.freeze({
-  NX: 150, NZ: 60, DZ: 0.22, F: 560,
+  NX: 150, NZ: 60, F: 560,
+  DZ: PERIOD / Math.round(PERIOD / 0.22), // ≈0.2203: row spacing divides the loop so rows line up at the wrap
   NEAR: 0.9, CLEAR: 0.3, FLOOR: 0.15, HWMAX: 1.3,
   RISE: 0.12, FALL: 0.02, // per-frame smoothing at 60 fps (sketch)
   HORIZON_FRAC: 0.4, VS: 0.6,

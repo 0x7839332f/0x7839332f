@@ -38,3 +38,18 @@ test('renderLoop yields exactly 656 frames of W*H*4 bytes', async () => {
   for await (const buf of renderLoop(160, 50, 'dark', 656)) { assert.equal(buf.length, 160 * 50 * 4); n++; }
   assert.equal(n, 656);
 });
+
+test('no visual hitch at the loop wrap (seam change ≈ neighbouring frames)', () => {
+  const W = 800, H = 250, N = 656;
+  const sim = simulateCamera(N, W);
+  const canvas = createCanvas(W, H), ctx = canvas.getContext('2d');
+  const grab = (i) => {
+    renderFrame(ctx, W, H, 'dark', { camZ: sim.camZ[i], cam: sim.cam[i], peak: sim.peak[i] });
+    return ctx.getImageData(0, 130, W, 110).data.slice(); // terrain foreground, below the HUD
+  };
+  const diff = (a, b) => { let s = 0; for (let k = 0; k < a.length; k += 4) s += Math.abs(a[k] - b[k]); return s; };
+  const [a, b, c, d] = [N - 2, N - 1, 0, 1].map(grab);
+  const before = diff(a, b), seam = diff(b, c), after = diff(c, d);
+  const ref = (before + after) / 2;
+  assert.ok(seam > ref * 0.85 && seam < ref * 1.15, `seam ${seam} vs neighbours ${before}/${after}`);
+});

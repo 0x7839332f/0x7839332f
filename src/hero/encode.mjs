@@ -24,7 +24,7 @@ async function encode(theme, spec, outArgs, out) {
   console.log(`${out}  ${(statSync(out).size / 1e6).toFixed(2)} MB`);
 }
 
-const avifArgs = ['-c:v', 'libsvtav1', '-preset', '5', '-crf', '38', '-pix_fmt', 'yuv420p', '-loop', '0', '-f', 'avif'];
+const avifArgs = ['-c:v', 'libsvtav1', '-preset', '5', '-crf', '32', '-pix_fmt', 'yuv420p', '-loop', '0', '-f', 'avif'];
 const gifArgs = ['-filter_complex', '[0:v]split[a][b];[a]palettegen=max_colors=48:stats_mode=full[p];[b][p]paletteuse=dither=none', '-loop', '0'];
 
 mkdirSync('assets', { recursive: true });

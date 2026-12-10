@@ -49,3 +49,8 @@ test('loop seam', () => {
   const seam = Math.abs(cam[0] - cam[cam.length - 1]);
   assert.ok(seam <= Math.max(...steps) * 1.5 + 1e-3, `seam ${seam}`);
 });
+
+test('dot rows land on the same world z after one loop (PERIOD/DZ is whole)', () => {
+  const n = PERIOD / CAM.DZ;
+  assert.ok(Math.abs(n - Math.round(n)) < 1e-9, `PERIOD/DZ = ${n}`);
+});
