@@ -43,3 +43,7 @@ test('cards link to the repos', () => {
   assert.match(md, new RegExp(`<a href="https://github\\.com/0x7839332f/Ember"><img src="assets/card-ember\\.png${V}" width="50%" alt="Ember"></a>`));
   assert.match(md, new RegExp(`<a href="https://github\\.com/0x7839332f/Notara"><img src="assets/card-notara\\.png${V}" width="50%" alt="Notara"></a>`));
 });
+
+test('hero links to the personal site', () => {
+  assert.match(md, /^<a href="https:\/\/x93\.vercel\.app">\n<picture>[\s\S]*<\/picture>\n<\/a>\n/);
+});
