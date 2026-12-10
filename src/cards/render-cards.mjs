@@ -47,10 +47,17 @@ function wrap(ctx, text, maxW) {
   return lines;
 }
 
-/** GET a GitHub API URL as JSON (unauthenticated; 60 requests/hour is plenty for a build). */
-async function githubJson(url) {
-  const res = await fetch(url, { headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'profile-card-builder' } });
+/** GET a GitHub API URL as JSON. Uses GITHUB_TOKEN when set (CI runners share IPs; the anonymous limit is 60/h). */
+export async function githubJson(url, { fetchImpl = fetch, token = process.env.GITHUB_TOKEN } = {}) {
+  const headers = { Accept: 'application/vnd.github+json', 'User-Agent': 'profile-card-builder' };
+  if (token) headers.Authorization = `Bearer ${token}`;
+  const res = await fetchImpl(url, { headers });
   return res.json();
+}
+
+/** { cardId: resolvedVersion } — written to versions.json so CI can tell whether a release actually changed. */
+export function releaseVersions(cards) {
+  return Object.fromEntries(cards.map((c) => [c.id, c.pillBottom[0]]));
 }
 
 /** Replace the "{release}" placeholder with the repo's latest release tag. Throws rather than print a stale version. */
@@ -129,12 +136,15 @@ export async function renderCard(card, { width = 600, height = 375, frame = true
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   mkdirSync('assets', { recursive: true }); mkdirSync('social', { recursive: true });
+  const resolved = [];
   for (const raw of CARDS) {
     const card = await resolveRelease(raw);
+    resolved.push(card);
     if (card.profile !== false) writeFileSync(`assets/card-${card.id}.png`, await renderCard(card));
     // uploaded by hand, so no version in it (it would go stale): show the repo address instead
     const social = { ...card, pillBottom: ['github.com', raw.repo] };
     writeFileSync(`social/${card.id}.png`, await renderCard(social, { width: 640, height: 320, frame: false }));
     console.log(card.profile !== false ? `assets/card-${card.id}.png  social/${card.id}.png` : `social/${card.id}.png`);
   }
+  writeFileSync(join(HERE, 'versions.json'), JSON.stringify(releaseVersions(resolved), null, 2) + '\n');
 }

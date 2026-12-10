@@ -75,3 +75,19 @@ test('profile card keeps its rounded, transparent corners', async () => {
   const c = createCanvas(img.width, img.height); c.getContext('2d').drawImage(img, 0, 0);
   assert.equal(c.getContext('2d').getImageData(0, 0, 1, 1).data[3], 0);
 });
+
+test('githubJson sends the token when one is given (CI runners share IPs and hit the anonymous rate limit)', async () => {
+  const { githubJson } = await import('../src/cards/render-cards.mjs');
+  const calls = [];
+  const fetchImpl = async (url, init) => { calls.push(init.headers); return { json: async () => ({ ok: 1 }) }; };
+  assert.deepEqual(await githubJson('https://api.github.com/x', { fetchImpl, token: 'abc' }), { ok: 1 });
+  assert.equal(calls[0].Authorization, 'Bearer abc');
+  await githubJson('https://api.github.com/x', { fetchImpl, token: '' });
+  assert.equal(calls[1].Authorization, undefined);
+});
+
+test('releaseVersions lists the resolved tag per card', async () => {
+  const { releaseVersions } = await import('../src/cards/render-cards.mjs');
+  const cards = [{ id: 'a', pillBottom: ['v1.2.3', 'x'] }, { id: 'b', pillBottom: ['v0.1.0', 'y'] }];
+  assert.deepEqual(releaseVersions(cards), { a: 'v1.2.3', b: 'v0.1.0' });
+});
