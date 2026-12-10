@@ -38,9 +38,11 @@ jobs:
         id: check
         shell: bash
         run: |
-          if [ -n "$(git status --porcelain -- src/cards/versions.json)" ]; then
+          # stage it first so line-ending noise disappears and only a real content change counts
+          git add src/cards/versions.json
+          if ! git diff --cached --quiet -- src/cards/versions.json; then
             echo "changed=true" >> "$GITHUB_OUTPUT"
-            git diff -- src/cards/versions.json || true
+            git diff --cached -- src/cards/versions.json
           else
             echo "changed=false" >> "$GITHUB_OUTPUT"
             echo "No new releases; nothing to do."
@@ -59,5 +61,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add assets/card-*.png social README.md src/cards/versions.json
+          if git diff --cached --quiet; then echo "Nothing to commit."; exit 0; fi
           git commit -m "chore(cards): update to latest release versions"
           git push
