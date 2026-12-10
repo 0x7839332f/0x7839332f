@@ -1,8 +1,5 @@
 [
-  {"id":"ember","name":"Ember","repo":"0x7839332f/Ember","accent":"#ff9a3c","icon":"media/ember-icon.svg","shot":"media/ember-shot.png",
-   "pillTop":["Ember","Windows"],"tagline":"Replay buffer for Windows.","taglineItalic":"Press F8 — the last two minutes are saved.",
-   "pillBottom":["{release}","NVENC · libobs"]},
-  {"id":"notara","name":"Notara","repo":"0x7839332f/Notara","accent":"#F6C177","icon":"media/notara-icon.png","shot":"media/notara-shot.png",
-   "pillTop":["Notara","Windows"],"tagline":"A tiny quick-notes app for Windows.","taglineItalic":"Ctrl+Enter anywhere, jot it down.",
-   "pillBottom":["{release}","English · Türkçe"]}
+  {"id": "ember", "name": "Ember", "repo": "0x7839332f/Ember", "accent": "#ff9a3c", "icon": "media/ember-icon.svg", "shot": "media/ember-shot.png", "pillTop": ["Ember", "Windows"], "tagline": "Replay buffer for Windows.", "taglineItalic": "Press F8 — the last two minutes are saved.", "pillBottom": ["{release}", "NVENC · libobs"]},
+  {"id": "notara", "name": "Notara", "repo": "0x7839332f/Notara", "accent": "#F6C177", "icon": "media/notara-icon.png", "shot": "media/notara-shot.png", "pillTop": ["Notara", "Windows"], "tagline": "A tiny quick-notes app for Windows.", "taglineItalic": "Ctrl+Enter anywhere, jot it down.", "pillBottom": ["{release}", "English · Türkçe"]},
+  {"id": "kino", "name": "Kino", "repo": "0x7839332f/Kino", "profile": false, "accent": "#c6f432", "icon": "media/kino-icon.png", "shot": "media/kino-shot.png", "pillTop": ["Kino", "Windows"], "tagline": "Private screen sharing for friends.", "taglineItalic": "Share your screen. Friends join with a code.", "pillBottom": ["{release}", "English · Türkçe"]}
 ]

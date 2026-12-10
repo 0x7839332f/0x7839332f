@@ -11,8 +11,14 @@ async function decode(png) {
 }
 const withRelease = (card, tag = 'v9.9.9') => ({ ...card, pillBottom: card.pillBottom.map((p) => p.replace('{release}', tag)) });
 
-test('cards are Ember and Notara with the agreed copy', () => {
-  assert.deepEqual(CARDS.map((c) => c.id), ['ember', 'notara']);
+test('profile cards are Ember and Notara; Kino is social-preview only', () => {
+  assert.deepEqual(CARDS.filter((c) => c.profile !== false).map((c) => c.id), ['ember', 'notara']);
+  const kino = CARDS.find((c) => c.id === 'kino');
+  assert.equal(kino.profile, false);
+  assert.equal(kino.repo, '0x7839332f/Kino');
+});
+
+test('cards keep the agreed copy', () => {
   assert.equal(CARDS[0].taglineItalic, 'Press F8 — the last two minutes are saved.');
   assert.deepEqual(CARDS[1].pillTop, ['Notara', 'Windows']);
   assert.equal(CARDS[1].repo, '0x7839332f/Notara');

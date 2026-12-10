@@ -131,10 +131,10 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   mkdirSync('assets', { recursive: true }); mkdirSync('social', { recursive: true });
   for (const raw of CARDS) {
     const card = await resolveRelease(raw);
-    writeFileSync(`assets/card-${card.id}.png`, await renderCard(card));
+    if (card.profile !== false) writeFileSync(`assets/card-${card.id}.png`, await renderCard(card));
     // uploaded by hand, so no version in it (it would go stale): show the repo address instead
     const social = { ...card, pillBottom: ['github.com', raw.repo] };
     writeFileSync(`social/${card.id}.png`, await renderCard(social, { width: 640, height: 320, frame: false }));
-    console.log(`assets/card-${card.id}.png  social/${card.id}.png`);
+    console.log(card.profile !== false ? `assets/card-${card.id}.png  social/${card.id}.png` : `social/${card.id}.png`);
   }
 }
