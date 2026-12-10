@@ -1,0 +1,8 @@
+[
+  {"id":"ember","name":"Ember","accent":"#ff9a3c","icon":"media/ember-icon.svg","shot":"media/ember-shot.png",
+   "pillTop":["Ember","Windows"],"tagline":"Replay buffer for Windows.","taglineItalic":"Press F8 — the last two minutes are saved.",
+   "pillBottom":["v0.6.1","NVENC · libobs"]},
+  {"id":"kino","name":"Kino","accent":"#7aa2f7","icon":null,"shot":"media/kino-shot.png",
+   "pillTop":["Kino","private rooms"],"tagline":"Live screen sharing,","taglineItalic":"just for friends.",
+   "pillBottom":["TR","EN soon"]}
+]
