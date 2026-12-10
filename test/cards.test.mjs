@@ -53,3 +53,19 @@ test('a card without a screenshot uses the quiet gradient, no placeholder box', 
     assert.ok(r < 120, 'no bright placeholder text/border');
   }
 });
+
+test('social preview: 1280x640, full-bleed (opaque corners), under GitHub\'s 1 MB limit', async () => {
+  const png = await renderCard(withRelease(CARDS[0]), { width: 640, height: 320, frame: false });
+  assert.ok(png.length < 1_000_000, `${png.length} bytes`);
+  const img = await loadImage(png);
+  assert.equal(img.width, 1280); assert.equal(img.height, 640);
+  const c = createCanvas(img.width, img.height); c.getContext('2d').drawImage(img, 0, 0);
+  const alpha = c.getContext('2d').getImageData(0, 0, 1, 1).data[3];
+  assert.equal(alpha, 255);
+});
+
+test('profile card keeps its rounded, transparent corners', async () => {
+  const img = await loadImage(await renderCard(withRelease(CARDS[0])));
+  const c = createCanvas(img.width, img.height); c.getContext('2d').drawImage(img, 0, 0);
+  assert.equal(c.getContext('2d').getImageData(0, 0, 1, 1).data[3], 0);
+});

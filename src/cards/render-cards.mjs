@@ -1,6 +1,7 @@
 // Renders the project cards (style A, "editorial") straight to PNG with @napi-rs/canvas.
 // Layout is the approved sketch (cards-style.html, row A) at 600×375 CSS px, drawn at scale 2 → 1200×750.
-// Usage: node src/cards/render-cards.mjs   → assets/card-<id>.png
+// The same layout at 640×320 without the frame is the repo's social preview (1280×640).
+// Usage: node src/cards/render-cards.mjs   → assets/card-<id>.png, social/<id>.png
 import { createCanvas, loadImage } from '@napi-rs/canvas';
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -9,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const CARDS = JSON.parse(readFileSync(join(HERE, 'cards.json'), 'utf8'));
 
-const S = 2, W = 600 * S, H = 375 * S;
+const S = 2;
 const BG = '#0a0a0a';
 const SERIF = 'Georgia', SANS = 'Segoe UI';
 
@@ -18,7 +19,7 @@ function roundRect(ctx, x, y, w, h, r) {
 }
 
 /** Pill: [icon] <b>first</b> • detail. `lead(ctx, x, cy)` draws an optional leading mark and returns its width. */
-function pill(ctx, x, y, first, detail, lead) {
+function pill(ctx, H, x, y, first, detail, lead) {
   const fs = 12 * S, padL = (lead ? 8 : 12) * S, padR = 12 * S, gap = 7 * S, h = 26 * S;
   ctx.font = `600 ${fs}px ${SANS}`; const wFirst = ctx.measureText(first).width;
   ctx.font = `${fs}px ${SANS}`; const wSep = ctx.measureText('•').width, wDet = ctx.measureText(detail).width;
@@ -62,14 +63,18 @@ export async function resolveRelease(card, fetchJson = githubJson) {
   return { ...card, pillBottom: card.pillBottom.map((p) => p.replace('{release}', data.tag_name)) };
 }
 
-/** Render one card; returns PNG bytes. A missing screenshot falls back to a quiet accent gradient. */
-export async function renderCard(card) {
+/**
+ * Render one card; returns PNG bytes. A missing screenshot falls back to a quiet accent gradient.
+ * width/height are CSS px (drawn at 2×). frame=false drops the rounded corners and border (social preview).
+ */
+export async function renderCard(card, { width = 600, height = 375, frame = true } = {}) {
+  const W = width * S, H = height * S;
   const canvas = createCanvas(W, H), ctx = canvas.getContext('2d');
   const shotPath = join(HERE, card.shot);
   const hasShot = existsSync(shotPath);
 
   ctx.save();
-  roundRect(ctx, 0, 0, W, H, 10 * S); ctx.clip();
+  if (frame) { roundRect(ctx, 0, 0, W, H, 10 * S); ctx.clip(); }
   ctx.fillStyle = BG; ctx.fillRect(0, 0, W, H);
 
   let shade;
@@ -90,7 +95,7 @@ export async function renderCard(card) {
 
   // top pill with icon (or an accent square when there is no icon)
   const icon = card.icon ? await loadImage(join(HERE, card.icon)) : null;
-  pill(ctx, 14 * S, 14 * S, card.pillTop[0], card.pillTop[1], (c, x, cy, s) => {
+  pill(ctx, H, 14 * S, 14 * S, card.pillTop[0], card.pillTop[1], (c, x, cy, s) => {
     if (icon) c.drawImage(icon, x, cy - s / 2, s, s);
     else { c.beginPath(); c.roundRect(x + S, cy - 6.5 * S, 13 * S, 13 * S, 4 * S); c.fillStyle = card.accent; c.fill(); }
   });
@@ -112,19 +117,24 @@ export async function renderCard(card) {
   ctx.font = `italic ${fs}px ${SERIF}`;
   for (const l of wrap(ctx, card.taglineItalic, maxW)) { ctx.fillText(l, tx, y); y += lh; }
 
-  pill(ctx, 14 * S, 'bottom', card.pillBottom[0], card.pillBottom[1], null);
+  pill(ctx, H, 14 * S, 'bottom', card.pillBottom[0], card.pillBottom[1], null);
   ctx.restore();
 
-  // 1px border
-  roundRect(ctx, S / 2, S / 2, W - S, H - S, 10 * S);
-  ctx.strokeStyle = '#262626'; ctx.lineWidth = S; ctx.stroke();
+  if (frame) { // 1px border
+    roundRect(ctx, S / 2, S / 2, W - S, H - S, 10 * S);
+    ctx.strokeStyle = '#262626'; ctx.lineWidth = S; ctx.stroke();
+  }
   return canvas.toBuffer('image/png');
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  mkdirSync('assets', { recursive: true });
-  for (const card of CARDS) {
-    writeFileSync(`assets/card-${card.id}.png`, await renderCard(await resolveRelease(card)));
-    console.log(`assets/card-${card.id}.png`);
+  mkdirSync('assets', { recursive: true }); mkdirSync('social', { recursive: true });
+  for (const raw of CARDS) {
+    const card = await resolveRelease(raw);
+    writeFileSync(`assets/card-${card.id}.png`, await renderCard(card));
+    // uploaded by hand, so no version in it (it would go stale): show the repo address instead
+    const social = { ...card, pillBottom: ['github.com', raw.repo] };
+    writeFileSync(`social/${card.id}.png`, await renderCard(social, { width: 640, height: 320, frame: false }));
+    console.log(`assets/card-${card.id}.png  social/${card.id}.png`);
   }
 }
