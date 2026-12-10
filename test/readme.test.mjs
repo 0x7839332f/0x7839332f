@@ -19,5 +19,5 @@ test('hero picture: dark/light AVIF first, GIF fallback', () => {
 
 test('cards link to the renamed repos', () => {
   assert.match(md, /<a href="https:\/\/github\.com\/0x7839332f\/Ember"><img src="assets\/card-ember\.png" width="50%" alt="Ember"><\/a>/);
-  assert.match(md, /<a href="https:\/\/github\.com\/0x7839332f\/Kino"><img src="assets\/card-kino\.png" width="50%" alt="Kino"><\/a>/);
+  assert.match(md, /<a href="https:\/\/github\.com\/0x7839332f\/notara"><img src="assets\/card-notara\.png" width="50%" alt="Notara"><\/a>/);
 });

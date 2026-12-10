@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadImage, createCanvas } from '@napi-rs/canvas';
-import { CARDS, renderCard } from '../src/cards/render-cards.mjs';
+import { CARDS, renderCard, resolveRelease } from '../src/cards/render-cards.mjs';
 
 async function decode(png) {
   const img = await loadImage(png);
@@ -9,26 +9,47 @@ async function decode(png) {
   const d = c.getContext('2d').getImageData(0, 0, img.width, img.height).data;
   return { w: img.width, h: img.height, px: (x, y) => Array.from(d.slice((y * img.width + x) * 4, (y * img.width + x) * 4 + 3)) };
 }
+const withRelease = (card, tag = 'v9.9.9') => ({ ...card, pillBottom: card.pillBottom.map((p) => p.replace('{release}', tag)) });
 
-test('cards.json holds the spec copy', () => {
-  assert.deepEqual(CARDS.map((c) => c.id), ['ember', 'kino']);
+test('cards are Ember and Notara with the agreed copy', () => {
+  assert.deepEqual(CARDS.map((c) => c.id), ['ember', 'notara']);
   assert.equal(CARDS[0].taglineItalic, 'Press F8 — the last two minutes are saved.');
-  assert.deepEqual(CARDS[1].pillBottom, ['TR', 'EN soon']);
+  assert.deepEqual(CARDS[1].pillTop, ['Notara', 'Windows']);
+  assert.equal(CARDS[1].repo, '0x7839332f/notara');
+  for (const c of CARDS) assert.equal(c.pillBottom[0], '{release}');
+});
+
+test('resolveRelease puts the latest release tag into the version pill', async () => {
+  const seen = [];
+  const fetchJson = async (url) => { seen.push(url); return { tag_name: 'v0.8.19' }; };
+  const card = await resolveRelease(CARDS[0], fetchJson);
+  assert.deepEqual(card.pillBottom, ['v0.8.19', 'NVENC · libobs']);
+  assert.deepEqual(seen, ['https://api.github.com/repos/0x7839332f/Ember/releases/latest']);
+});
+
+test('resolveRelease fails loudly instead of printing a stale or empty version', async () => {
+  await assert.rejects(resolveRelease(CARDS[0], async () => ({ message: 'Not Found' })), /no release tag/);
 });
 
 test('ember card is a 1200x750 PNG with the screenshot visible on the right', async () => {
-  const { w, h, px } = await decode(await renderCard(CARDS[0]));
+  const { w, h, px } = await decode(await renderCard(withRelease(CARDS[0])));
   assert.equal(w, 1200); assert.equal(h, 750);
-  const [r, g, b] = px(1150, 60);                 // screenshot area: not the flat #0a0a0a card background
+  const [r, g, b] = px(1150, 60);
   assert.ok(r + g + b > 3 * 14, `got ${[r, g, b]}`);
 });
 
-test('kino card without a screenshot uses the blue gradient, no placeholder box', async () => {
-  const card = { ...CARDS[1], shot: 'media/does-not-exist.png' };
+test('notara card shows its screenshot', async () => {
+  const { px } = await decode(await renderCard(withRelease(CARDS[1])));
+  const [r, g, b] = px(1150, 60);
+  assert.ok(r + g + b > 3 * 14, `got ${[r, g, b]}`);
+});
+
+test('a card without a screenshot uses the quiet gradient, no placeholder box', async () => {
+  const card = { ...withRelease(CARDS[1]), shot: 'media/does-not-exist.png' };
   const { px } = await decode(await renderCard(card));
   for (const [x, y] of [[960, 220], [1000, 400], [900, 300]]) {
     const [r, , b] = px(x, y);
-    assert.ok(b > r + 8, `expected bluish gradient at ${x},${y}, got ${px(x, y)}`);
+    assert.ok(b > r + 8, `expected gradient at ${x},${y}, got ${px(x, y)}`);
     assert.ok(r < 120, 'no bright placeholder text/border');
   }
 });

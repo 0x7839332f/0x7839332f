@@ -5,4 +5,4 @@
   <img src="assets/hero-light.gif" alt="x93/">
 </picture>
 
-<a href="https://github.com/0x7839332f/Ember"><img src="assets/card-ember.png" width="50%" alt="Ember"></a><a href="https://github.com/0x7839332f/Kino"><img src="assets/card-kino.png" width="50%" alt="Kino"></a>
+<a href="https://github.com/0x7839332f/Ember"><img src="assets/card-ember.png" width="50%" alt="Ember"></a><a href="https://github.com/0x7839332f/notara"><img src="assets/card-notara.png" width="50%" alt="Notara"></a>

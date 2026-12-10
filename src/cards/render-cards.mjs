@@ -46,6 +46,22 @@ function wrap(ctx, text, maxW) {
   return lines;
 }
 
+/** GET a GitHub API URL as JSON (unauthenticated; 60 requests/hour is plenty for a build). */
+async function githubJson(url) {
+  const res = await fetch(url, { headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'profile-card-builder' } });
+  return res.json();
+}
+
+/** Replace the "{release}" placeholder with the repo's latest release tag. Throws rather than print a stale version. */
+export async function resolveRelease(card, fetchJson = githubJson) {
+  if (!card.pillBottom.some((p) => p.includes('{release}'))) return card;
+  const data = await fetchJson(`https://api.github.com/repos/${card.repo}/releases/latest`);
+  if (!data || typeof data.tag_name !== 'string' || !data.tag_name) {
+    throw new Error(`${card.repo}: no release tag (${data && data.message})`);
+  }
+  return { ...card, pillBottom: card.pillBottom.map((p) => p.replace('{release}', data.tag_name)) };
+}
+
 /** Render one card; returns PNG bytes. A missing screenshot falls back to a quiet accent gradient. */
 export async function renderCard(card) {
   const canvas = createCanvas(W, H), ctx = canvas.getContext('2d');
@@ -108,7 +124,7 @@ export async function renderCard(card) {
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   mkdirSync('assets', { recursive: true });
   for (const card of CARDS) {
-    writeFileSync(`assets/card-${card.id}.png`, await renderCard(card));
+    writeFileSync(`assets/card-${card.id}.png`, await renderCard(await resolveRelease(card)));
     console.log(`assets/card-${card.id}.png`);
   }
 }
