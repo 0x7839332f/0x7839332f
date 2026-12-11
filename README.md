@@ -7,4 +7,4 @@
 </picture>
 </a>
 
-<a href="https://github.com/0x7839332f/Ember"><img src="assets/card-ember.png?v=9d6a5817" width="50%" alt="Ember"></a><a href="https://github.com/0x7839332f/Notara"><img src="assets/card-notara.png?v=bcee4eac" width="50%" alt="Notara"></a>
+<a href="https://github.com/0x7839332f/Ember"><img src="assets/card-ember.png?v=93bcb80f" width="50%" alt="Ember"></a><a href="https://github.com/0x7839332f/Notara"><img src="assets/card-notara.png?v=bcee4eac" width="50%" alt="Notara"></a>
