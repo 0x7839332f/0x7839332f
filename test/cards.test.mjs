@@ -91,3 +91,11 @@ test('releaseVersions lists the resolved tag per card', async () => {
   const cards = [{ id: 'a', pillBottom: ['v1.2.3', 'x'] }, { id: 'b', pillBottom: ['v0.1.0', 'y'] }];
   assert.deepEqual(releaseVersions(cards), { a: 'v1.2.3', b: 'v0.1.0' });
 });
+
+test('X17C has a social-preview-only card in its brand blue', () => {
+  const x = CARDS.find((c) => c.id === 'x17c');
+  assert.ok(x, 'x17c card missing');
+  assert.equal(x.profile, false);
+  assert.equal(x.repo, '0x7839332f/X17C');
+  assert.equal(x.accent, '#2e7df8');
+});
